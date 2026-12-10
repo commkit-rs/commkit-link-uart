@@ -1,6 +1,8 @@
 /// Errors reported by any [`UartDataLink`](crate::UartDataLink) implementation
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UartError {
+    /// A prior packet is still being transmitted. Retry after completion.
+    TxBusy,
     /// A received byte was lost because the previous one had not been read yet
     Overrun,
 

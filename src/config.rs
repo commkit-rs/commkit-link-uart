@@ -32,6 +32,11 @@ pub struct UartConfig {
 impl UartConfig {
     /// 8 data bits, no parity, 1 stop bit
     pub const fn new_8n1(baud_rate: u32) -> Self {
-        Self { baud_rate, data_bits: DataBits::Eight, parity: Parity::None, stop_bits: StopBits::One }
+        Self {
+            baud_rate,
+            data_bits: DataBits::Eight,
+            parity: Parity::None,
+            stop_bits: StopBits::One,
+        }
     }
 }

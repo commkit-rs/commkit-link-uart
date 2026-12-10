@@ -1,61 +1,38 @@
-use commkit::{ByteTransfer, Direction, Packet};
+use commkit::{BufferTooSmall, ByteTransfer, Bytes, MessageBuffer, Packet};
 
-/// A run of up to `N` raw bytes sent or received in one call
+/// A chunk of raw bytes, not a wire-level message boundary.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct UartPacket<const N: usize> {
-    data: [u8; N],
-    len: usize,
-}
-
+pub struct UartPacket<const N: usize>(Bytes<N>);
 impl<const N: usize> UartPacket<N> {
     pub const fn empty() -> Self {
-        Self { data: [0u8; N], len: 0 }
+        Self(Bytes::empty())
     }
-
-    /// Builds a packet from a data slice. Slices longer than `N` are truncated.
-    pub fn new(bytes: &[u8]) -> Self {
-        let mut packet = Self::empty();
-        packet.extend(bytes);
-        packet
+    pub fn new(bytes: &[u8]) -> Result<Self, BufferTooSmall> {
+        Bytes::new(bytes).map(Self)
     }
-
-    /// Appends one byte. Returns `false` if the packet is already full.
     pub fn push(&mut self, byte: u8) -> bool {
-        if self.is_full() {
-            return false;
-        }
-        self.data[self.len] = byte;
-        self.len += 1;
-        true
+        self.extend(&[byte]) == 1
     }
-
-    /// Appends as many bytes as fit, returning how many were taken
+    /// Explicit partial append, returning the number accepted.
     pub fn extend(&mut self, bytes: &[u8]) -> usize {
-        let take = core::cmp::min(bytes.len(), N - self.len);
-        self.data[self.len..self.len + take].copy_from_slice(&bytes[..take]);
-        self.len += take;
+        let len = self.0.len();
+        let take = bytes.len().min(N - len);
+        self.0.storage_mut()[len..len + take].copy_from_slice(&bytes[..take]);
+        let _ = self.0.set_len(len + take);
         take
     }
-
-    pub const fn is_full(&self) -> bool {
-        self.len == N
+    pub fn is_full(&self) -> bool {
+        self.0.len() == N
     }
 }
-
 impl<const N: usize> Default for UartPacket<N> {
     fn default() -> Self {
         Self::empty()
     }
 }
-
 impl<const N: usize> ByteTransfer for UartPacket<N> {
-    fn new(_direction: Direction, bytes: &[u8]) -> Self {
-        Self::new(bytes)
-    }
-
     fn as_bytes(&self) -> &[u8] {
-        &self.data[..self.len]
+        self.0.as_bytes()
     }
 }
-
 impl<const N: usize> Packet for UartPacket<N> {}
