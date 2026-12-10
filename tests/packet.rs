@@ -1,5 +1,5 @@
 use commkit::ByteTransfer;
-use commkit_uart::UartPacket;
+use commkit_link_uart::UartPacket;
 #[test]
 fn construction_is_atomic_and_partial_append_is_explicit() {
     assert!(UartPacket::<2>::new(&[1, 2, 3]).is_err());

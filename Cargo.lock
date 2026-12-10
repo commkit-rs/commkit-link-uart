@@ -10,7 +10,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "commkit-uart"
+name = "commkit-link-uart"
 version = "0.1.0"
 dependencies = [
  "commkit",

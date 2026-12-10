@@ -1,10 +1,10 @@
 [package]
-name = "commkit-uart"
+name = "commkit-link-uart"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
 description = "Universal Asynchronous Receiver-Transmitter (UART) abstractions for commkit"
-repository = "https://github.com/commkit-rs/commkit-uart"
+repository = "https://github.com/commkit-rs/commkit-link-uart"
 readme = "README.md"
 authors = ["Nick Daria <contact@nickdaria.com>"]
 categories = ["embedded", "no-std", "hardware-support"]
