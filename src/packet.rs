@@ -10,6 +10,18 @@ impl<const N: usize> UartPacket<N> {
     pub fn new(bytes: &[u8]) -> Result<Self, BufferTooSmall> {
         Bytes::new(bytes).map(Self)
     }
+    pub(crate) fn read_from<S: commkit::ReadStream>(
+        stream: &mut S,
+    ) -> Result<Option<Self>, S::Error> {
+        let mut packet = Self::empty();
+        let count = stream.read(packet.0.storage_mut())?;
+        packet
+            .0
+            .set_len(count)
+            .expect("stream exceeded read buffer");
+        Ok((count != 0).then_some(packet))
+    }
+
     pub fn push(&mut self, byte: u8) -> bool {
         self.extend(&[byte]) == 1
     }
