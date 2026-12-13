@@ -1,4 +1,4 @@
-use commkit::DataLink;
+use commkit::{ConfigurableLink, DataLink, ProfiledLink};
 
 use crate::config::UartConfig;
 use crate::error::UartError;
@@ -14,4 +14,26 @@ pub trait TrackedUart: UartDataLink {
     fn poll_tx(&mut self) -> Result<bool, UartError>;
     fn cancel_tx(&mut self);
     fn drained(&mut self) -> bool;
+}
+
+/// Optional reconfiguration for the stream behind a packet link.
+pub trait ConfigureUart {
+    fn verify_uart(&self, config: &UartConfig) -> Result<(), UartError>;
+    fn apply_uart(&mut self, config: &UartConfig) -> Result<(), UartError>;
+}
+
+impl<L: UartDataLink + ConfigurableLink> UartDataLink for ProfiledLink<L> {}
+
+impl<L: TrackedUart + ConfigurableLink> TrackedUart for ProfiledLink<L> {
+    fn poll_tx(&mut self) -> Result<bool, UartError> {
+        self.inner_mut().poll_tx()
+    }
+
+    fn cancel_tx(&mut self) {
+        self.inner_mut().cancel_tx();
+    }
+
+    fn drained(&mut self) -> bool {
+        self.inner_mut().drained()
+    }
 }

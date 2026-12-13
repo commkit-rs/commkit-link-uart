@@ -111,3 +111,19 @@ impl<S: Stream + ReadStream<Error = UartError>, const N: usize> TrackedUart
         self.tx.is_none() && self.stream.poll_drain().unwrap_or(false)
     }
 }
+
+impl<S, const N: usize> commkit::ConfigurableLink for StreamPacketLink<S, N>
+where
+    S: Stream + ReadStream<Error = UartError> + crate::ConfigureUart,
+{
+    fn verify_config(&self, config: &UartConfig) -> Result<(), UartError> {
+        self.stream.verify_uart(config)
+    }
+
+    fn apply_config(&mut self, config: &UartConfig) -> Result<(), UartError> {
+        if !self.drained() {
+            return Err(UartError::TxBusy);
+        }
+        self.stream.apply_uart(config)
+    }
+}
