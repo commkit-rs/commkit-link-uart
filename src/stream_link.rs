@@ -108,7 +108,11 @@ impl<S: Stream + ReadStream<Error = UartError>, const N: usize> TrackedUart
     }
 
     fn drained(&mut self) -> bool {
-        self.tx.is_none() && self.stream.poll_drain().unwrap_or(false)
+        self.poll_drain().unwrap_or(false)
+    }
+
+    fn poll_drain(&mut self) -> Result<bool, UartError> {
+        Ok(self.tx.is_none() && self.stream.poll_drain()?)
     }
 }
 
@@ -121,7 +125,7 @@ where
     }
 
     fn apply_config(&mut self, config: &UartConfig) -> Result<(), UartError> {
-        if !self.drained() {
+        if !self.poll_drain()? {
             return Err(UartError::TxBusy);
         }
         self.stream.apply_uart(config)

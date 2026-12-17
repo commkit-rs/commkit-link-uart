@@ -14,6 +14,10 @@ pub trait TrackedUart: UartDataLink {
     fn poll_tx(&mut self) -> Result<bool, UartError>;
     fn cancel_tx(&mut self);
     fn drained(&mut self) -> bool;
+    /// Fallible drain check for drivers that can report device errors.
+    fn poll_drain(&mut self) -> Result<bool, UartError> {
+        Ok(self.drained())
+    }
 }
 
 /// Optional reconfiguration for the stream behind a packet link.
@@ -35,5 +39,8 @@ impl<L: TrackedUart + ConfigurableLink> TrackedUart for ProfiledLink<L> {
 
     fn drained(&mut self) -> bool {
         self.inner_mut().drained()
+    }
+    fn poll_drain(&mut self) -> Result<bool, UartError> {
+        self.inner_mut().poll_drain()
     }
 }

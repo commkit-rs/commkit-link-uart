@@ -1,6 +1,6 @@
 [package]
 name = "commkit-link-uart"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 license = "MIT"
 description = "UART interface abstractions for commkit"
@@ -11,4 +11,4 @@ categories = ["embedded", "no-std", "hardware-support"]
 keywords = ["uart", "serial", "embedded", "no-std"]
 
 [dependencies]
-commkit = { path = "../commkit", version = "0.2.0" }
+commkit = { path = "../commkit", version = "0.3.0" }
